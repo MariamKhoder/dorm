@@ -8,14 +8,18 @@ import com.dorm.dorm.web.dto.BuildingResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import com.dorm.dorm.exception.ConflictException;
+import com.dorm.dorm.repository.RoomRepository;
 
 @Service
 public class BuildingService {
 
     private final BuildingRepository buildingRepository;
+    private final RoomRepository roomRepository;
 
-    public BuildingService(BuildingRepository buildingRepository) {
+    public BuildingService(BuildingRepository buildingRepository, RoomRepository roomRepository) {
         this.buildingRepository = buildingRepository;
+        this.roomRepository = roomRepository;
     }
 
     public List<BuildingResponse> findAll() {
@@ -42,6 +46,9 @@ public class BuildingService {
 
     public void delete(Long id) {
         Building building = getOrThrow(id);
+        if (roomRepository.existsByBuildingId(id)) {
+            throw new ConflictException("Building " + id + " has rooms and cannot be deleted");
+        }
         buildingRepository.delete(building);
     }
 
