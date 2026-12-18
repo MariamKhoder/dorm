@@ -8,9 +8,8 @@ import com.dorm.dorm.exception.NotFoundException;
 import com.dorm.dorm.model.Building;
 import com.dorm.dorm.repository.BuildingRepository;
 import com.dorm.dorm.repository.RoomRepository;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-
+import com.dorm.dorm.repository.StudentRepository;
 import java.util.List;
 
 @Service
@@ -18,23 +17,18 @@ public class RoomService {
 
     private final RoomRepository roomRepository;
     private final BuildingRepository buildingRepository;
-    private final JdbcTemplate jdbcTemplate;
+    private final StudentRepository studentRepository;
 
     public RoomService(RoomRepository roomRepository,
                        BuildingRepository buildingRepository,
-                       JdbcTemplate jdbcTemplate) {
+                       StudentRepository studentRepository) {
         this.roomRepository = roomRepository;
         this.buildingRepository = buildingRepository;
-        this.jdbcTemplate = jdbcTemplate;
+        this.studentRepository = studentRepository;
     }
 
     private int countOccupants(Long roomId) {
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM students WHERE room_id = ?",
-                Integer.class,
-                roomId
-        );
-        return count != null ? count : 0;
+        return (int) studentRepository.countByRoomId(roomId);
     }
 
     private RoomResponse toResponse(Room room) {

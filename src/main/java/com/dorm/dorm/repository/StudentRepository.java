@@ -13,4 +13,6 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     boolean existsByUniversityIdAndIdNot(String universityId, Long id);
 
     List<Student> findByRoomId(Long roomId);
+
+    long countByRoomId(Long roomId);
 }
